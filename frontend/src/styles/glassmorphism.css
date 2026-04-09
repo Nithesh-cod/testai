@@ -1,0 +1,207 @@
+:root {
+  --glass-bg-primary:    rgba(3, 2, 15, 0.35);
+  --glass-bg-secondary:  rgba(3, 2, 15, 0.45);
+  --glass-bg-elevated:   rgba(3, 2, 15, 0.55);
+  --glass-border:        rgba(255, 255, 255, 0.1);
+  --glass-border-bright: rgba(255, 255, 255, 0.22);
+  --glass-shadow:        0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+  --glass-shadow-lg:     0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.09);
+  --neon-cyan:    #00f5ff;
+  --neon-purple:  #bf5af2;
+  --neon-green:   #30d158;
+  --neon-amber:   #ffd60a;
+  --neon-red:     #ff453a;
+  --neon-orange:  #ff9f0a;
+  --neon-blue:    #64d2ff;
+  --orb-1: radial-gradient(circle, rgba(0,245,255,0.18) 0%, transparent 65%);
+  --orb-2: radial-gradient(circle, rgba(191,90,242,0.14) 0%, transparent 65%);
+  --orb-3: radial-gradient(circle, rgba(48,209,88,0.10) 0%, transparent 65%);
+  --orb-4: radial-gradient(circle, rgba(255,159,10,0.10) 0%, transparent 65%);
+}
+
+.glass-card {
+  background: var(--glass-bg-primary);
+  backdrop-filter: blur(24px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+.glass-card:hover {
+  background: var(--glass-bg-secondary);
+  border-color: var(--glass-border-bright);
+  box-shadow: var(--glass-shadow-lg), 0 0 0 1px rgba(255,255,255,0.05);
+  transform: translateY(-2px);
+}
+
+.glass-btn {
+  background: var(--glass-bg-secondary);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 500;
+  padding: 10px 22px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.glass-btn:hover {
+  background: var(--glass-bg-elevated);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+}
+.glass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.glass-btn:disabled:hover {
+  background: var(--glass-bg-secondary);
+  border-color: var(--glass-border);
+  box-shadow: none;
+  transform: none;
+}
+
+.glass-btn-primary {
+  background: linear-gradient(135deg, rgba(0,245,255,0.2), rgba(191,90,242,0.2));
+  border-color: var(--neon-cyan);
+}
+.glass-btn-primary:hover {
+  background: linear-gradient(135deg, rgba(0,245,255,0.35), rgba(191,90,242,0.35));
+  box-shadow: 0 0 30px rgba(0,245,255,0.4);
+}
+
+.glass-input {
+  background: var(--glass-bg-primary);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font-body);
+  padding: 10px 16px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.glass-input:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0,245,255,0.2);
+}
+.glass-input::placeholder { color: rgba(255,255,255,0.35); }
+
+.neon-glow-cyan   { box-shadow: 0 0 20px rgba(0,245,255,0.4),   0 0 60px rgba(0,245,255,0.15); }
+.neon-glow-purple { box-shadow: 0 0 20px rgba(191,90,242,0.4),  0 0 60px rgba(191,90,242,0.15); }
+.neon-glow-green  { box-shadow: 0 0 20px rgba(48,209,88,0.4),   0 0 60px rgba(48,209,88,0.15); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-passed   { background: rgba(48,209,88,0.15);  border: 1px solid rgba(48,209,88,0.4);  color: #30d158; }
+.badge-failed   { background: rgba(255,69,58,0.15);  border: 1px solid rgba(255,69,58,0.4);  color: #ff453a; }
+.badge-flaky    { background: rgba(255,214,10,0.15); border: 1px solid rgba(255,214,10,0.4); color: #ffd60a; }
+.badge-running  { background: rgba(0,245,255,0.15);  border: 1px solid rgba(0,245,255,0.4);  color: #00f5ff; }
+.badge-queued   { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #aaa; }
+.badge-pending  { background: rgba(255,214,10,0.12); border: 1px solid rgba(255,214,10,0.3); color: #ffd60a; }
+.badge-approved { background: rgba(48,209,88,0.12);  border: 1px solid rgba(48,209,88,0.3);  color: #30d158; }
+.badge-rejected { background: rgba(255,69,58,0.12);  border: 1px solid rgba(255,69,58,0.3);  color: #ff453a; }
+.badge-critical { background: rgba(255,69,58,0.2);   border: 1px solid rgba(255,69,58,0.5);  color: #ff453a; }
+.badge-high     { background: rgba(255,159,10,0.15); border: 1px solid rgba(255,159,10,0.4); color: #ff9f0a; }
+.badge-medium   { background: rgba(0,245,255,0.1);   border: 1px solid rgba(0,245,255,0.3);  color: #00c8d4; }
+.badge-low      { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: #888; }
+.badge-active   { background: rgba(48,209,88,0.12);  border: 1px solid rgba(48,209,88,0.3);  color: #30d158; }
+
+/* ── Extreme glassmorphism variants ── */
+.glass-card-cyan {
+  background: linear-gradient(135deg, rgba(0,245,255,0.06) 0%, rgba(3,2,15,0.3) 100%);
+  border-color: rgba(0,245,255,0.2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,245,255,0.08), inset 0 1px 0 rgba(0,245,255,0.1);
+}
+.glass-card-cyan:hover { border-color: rgba(0,245,255,0.4); box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 20px rgba(0,245,255,0.12); }
+
+.glass-card-purple {
+  background: linear-gradient(135deg, rgba(191,90,242,0.07) 0%, rgba(3,2,15,0.3) 100%);
+  border-color: rgba(191,90,242,0.2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(191,90,242,0.08), inset 0 1px 0 rgba(191,90,242,0.1);
+}
+.glass-card-purple:hover { border-color: rgba(191,90,242,0.4); box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 20px rgba(191,90,242,0.12); }
+
+.glass-card-green {
+  background: linear-gradient(135deg, rgba(48,209,88,0.06) 0%, rgba(3,2,15,0.3) 100%);
+  border-color: rgba(48,209,88,0.2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(48,209,88,0.08), inset 0 1px 0 rgba(48,209,88,0.1);
+}
+.glass-card-green:hover { border-color: rgba(48,209,88,0.4); box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 20px rgba(48,209,88,0.12); }
+
+/* Neon text glow */
+.text-neon-cyan   { color: #00f5ff; text-shadow: 0 0 16px rgba(0,245,255,0.6); }
+.text-neon-purple { color: #bf5af2; text-shadow: 0 0 16px rgba(191,90,242,0.6); }
+.text-neon-green  { color: #30d158; text-shadow: 0 0 16px rgba(48,209,88,0.6); }
+.text-neon-amber  { color: #ffd60a; text-shadow: 0 0 16px rgba(255,214,10,0.6); }
+.text-neon-red    { color: #ff453a; text-shadow: 0 0 16px rgba(255,69,58,0.6); }
+
+/* Chart container */
+.chart-container {
+  width: 100%;
+  border-radius: 12px;
+  padding: 4px 0;
+}
+
+/* Neon border animation */
+@keyframes neonBorderPulse {
+  0%, 100% { border-color: rgba(0,245,255,0.2); box-shadow: 0 0 8px rgba(0,245,255,0.1); }
+  50%       { border-color: rgba(0,245,255,0.5); box-shadow: 0 0 20px rgba(0,245,255,0.25); }
+}
+.neon-border-pulse { animation: neonBorderPulse 3s ease-in-out infinite; }
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, #00f5ff, #bf5af2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Frosted panel — stronger blur */
+.frost-panel {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+}
+
+/* Subtle grid overlay pattern */
+.grid-overlay {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,245,255,0.4); }

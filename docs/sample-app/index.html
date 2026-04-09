@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Sample App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --radius: 10px;
+    }
+
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; }
+
+    /* ── AUTH PAGES ── */
+    .auth-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+    .auth-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .auth-card p  { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+    .logo { font-size: 32px; margin-bottom: 16px; display: block; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    input[type=text], input[type=email], input[type=password], input[type=search], select, textarea {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--surface); color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-error { color: var(--danger); font-size: 12px; margin-top: 5px; display: none; }
+    .form-error.visible { display: block; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
+    }
+    .btn-primary   { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger    { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-outline   { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-success   { background: var(--success); color: #fff; }
+    .btn-full      { width: 100%; }
+    .btn:disabled  { opacity: 0.5; cursor: not-allowed; }
+
+    .link-btn { background: none; border: none; color: var(--primary); font-size: 14px; cursor: pointer; font-weight: 600; }
+    .link-btn:hover { text-decoration: underline; }
+
+    .divider { text-align: center; color: var(--muted); font-size: 13px; margin: 16px 0; position: relative; }
+    .divider::before, .divider::after {
+      content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border);
+    }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+
+    .alert {
+      padding: 12px 16px; border-radius: var(--radius); font-size: 13px; margin-bottom: 16px;
+      display: none; align-items: center; gap: 8px;
+    }
+    .alert.visible { display: flex; }
+    .alert-error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+    /* ── APP SHELL ── */
+    #app { display: none; }
+    .app-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .app-header .brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .app-header .user-info { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px;
+    }
+
+    .app-body { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+    /* ── STATS ROW ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px;
+    }
+    .stat-card .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 2px; }
+    .stat-card .stat-label { font-size: 12px; color: var(--muted); }
+
+    /* ── TASK SECTION ── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .section-header h2 { font-size: 18px; font-weight: 700; }
+
+    .toolbar {
+      display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+    }
+    .toolbar input[type=search] { flex: 1; min-width: 180px; }
+    .toolbar select { min-width: 120px; }
+
+    /* ── TASK FORM ── */
+    .task-form {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 20px; display: none;
+    }
+    .task-form.open { display: block; }
+    .task-form h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* ── TASK LIST ── */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px; transition: box-shadow 0.2s;
+    }
+    .task-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+    .task-card.done { opacity: 0.6; }
+    .task-checkbox { width: 18px; height: 18px; cursor: pointer; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .task-card.done .task-title { text-decoration: line-through; }
+    .task-desc { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .task-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-high     { background: #fee2e2; color: #991b1b; }
+    .badge-medium   { background: #fef3c7; color: #92400e; }
+    .badge-low      { background: #dcfce7; color: #166534; }
+    .badge-work     { background: #ede9fe; color: #5b21b6; }
+    .badge-personal { background: #dbeafe; color: #1e40af; }
+    .badge-health   { background: #d1fae5; color: #065f46; }
+    .badge-learning { background: #fce7f3; color: #9d174d; }
+    .badge-due      { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
+    .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; background: transparent;
+      border: 1px solid var(--border); cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg); }
+    .icon-btn.delete:hover { background: #fef2f2; border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 60px 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { color: var(--muted); font-size: 14px; }
+
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      padding: 12px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+      background: var(--text); color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      animation: slideUp 0.3s ease-out;
+    }
+    .toast.success { background: #166534; }
+    .toast.error   { background: #991b1b; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Profile page */
+    .profile-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 500px;
+    }
+    .profile-avatar {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Nav tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--bg); border-radius: var(--radius); padding: 4px; width: fit-content; }
+    .nav-tab {
+      padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; background: transparent; color: var(--muted); transition: all 0.2s;
+    }
+    .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .form-row  { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN PAGE ══════════════ -->
+<div id="login-page" class="auth-wrap">
+  <div class="auth-card">
+    <span class="logo">✅</span>
+    <h1>Welcome back</h1>
+    <p>Sign in to your TaskFlow account</p>
+
+    <div id="login-alert" class="alert alert-error">
+      <span>⚠</span><span id="login-alert-msg">Invalid credentials</span>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="login-email">Email address</label>
+        <input type="email" id="login-email" data-testid="login-email" placeholder="you@example.com" autocomplete="email" />
+        <div class="form-error" id="login-email-error">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" data-testid="login-password" placeholder="••••••••" autocomplete="current-password" />
+        <div class="form-error" id="login-password-error">Password must be at least 6 characters</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" data-testid="login-submit">Sign In</button>
+    </form>
+
+    <div class="divider">or</div>
+    <p style="text-align:center; font-size:14px; color:var(--muted)">
+      Don't have an account?
+      <button class="link-btn" onclick="showPage('register')">Create one</button>
+    </p>
+    <p style="text-align:center; font-size:12px; color:var(--muted); margin-top:12px">
+      Demo: <strong>demo@taskflow.app</strong> / <strong>demo1234</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ REGISTER PAGE ══════════════ -->
+<div id="register-page" class="auth-wrap" style="display:none">
+  <div class="auth-card">
+    <span class="logo">✅</span>
+    <h1>Create account</h1>
+    <p>Start managing your tasks today</p>
+
+    <div id="register-alert" class="alert alert-error">
+      <span>⚠</span><span id="register-alert-msg">Something went wrong</span>
+    </div>
+
+    <form id="register-form" novalidate>
+      <div class="form-group">
+        <label for="reg-name">Full name</label>
+        <input type="text" id="reg-name" data-testid="reg-name" placeholder="John Doe" />
+        <div class="form-error" id="reg-name-error">Name is required</div>
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email address</label>
+        <input type="email" id="reg-email" data-testid="reg-email" placeholder="you@example.com" />
+        <div class="form-error" id="reg-email-error">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Password</label>
+        <input type="password" id="reg-password" data-testid="reg-password" placeholder="Min. 6 characters" />
+        <div class="form-error" id="reg-password-error">Password must be at least 6 characters</div>
+      </div>
+      <div class="form-group">
+        <label for="reg-confirm">Confirm password</label>
+        <input type="password" id="reg-confirm" data-testid="reg-confirm" placeholder="Repeat password" />
+        <div class="form-error" id="reg-confirm-error">Passwords do not match</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" data-testid="register-submit">Create Account</button>
+    </form>
+
+    <div class="divider">or</div>
+    <p style="text-align:center; font-size:14px; color:var(--muted)">
+      Already have an account?
+      <button class="link-btn" onclick="showPage('login')">Sign in</button>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+  <header class="app-header">
+    <div class="brand">✅ <span>TaskFlow</span></div>
+    <div class="user-info">
+      <span id="header-username" style="font-size:13px"></span>
+      <div class="avatar" id="header-avatar">U</div>
+      <button class="btn btn-outline" style="padding:6px 14px;font-size:13px" onclick="logout()" data-testid="logout-btn">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- Nav Tabs -->
+    <div class="nav-tabs" data-testid="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('tasks')" data-testid="tab-tasks">Tasks</button>
+      <button class="nav-tab" onclick="showTab('profile')" data-testid="tab-profile">Profile</button>
+    </div>
+
+    <!-- ── TASKS TAB ── -->
+    <div id="tab-tasks">
+
+      <!-- Stats -->
+      <div class="stats-row" data-testid="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total" style="color:var(--primary)">0</div>
+          <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-done" style="color:var(--success)">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-pending" style="color:#f59e0b">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-high" style="color:var(--danger)">0</div>
+          <div class="stat-label">High Priority</div>
+        </div>
+      </div>
+
+      <!-- Task Form Toggle -->
+      <div class="section-header">
+        <h2>My Tasks</h2>
+        <button class="btn btn-primary" onclick="toggleForm()" data-testid="add-task-btn" id="add-task-toggle">+ Add Task</button>
+      </div>
+
+      <!-- Create / Edit Form -->
+      <div class="task-form" id="task-form" data-testid="task-form">
+        <h3 id="form-title">New Task</h3>
+        <input type="hidden" id="edit-id" />
+        <div class="form-group">
+          <label for="task-title-input">Task title *</label>
+          <input type="text" id="task-title-input" data-testid="task-title-input" placeholder="What needs to be done?" maxlength="100" />
+          <div class="form-error visible" id="task-title-error" style="display:none">Title is required</div>
+        </div>
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" data-testid="task-desc-input" rows="2" placeholder="Optional details..." style="resize:vertical"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" data-testid="task-priority">
+              <option value="high">🔴 High</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-category">Category</label>
+            <select id="task-category" data-testid="task-category">
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="health">Health</option>
+              <option value="learning">Learning</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-due">Due date</label>
+          <input type="text" id="task-due" data-testid="task-due" placeholder="e.g. 2026-04-15" />
+        </div>
+        <div style="display:flex; gap:10px">
+          <button class="btn btn-primary" onclick="saveTask()" data-testid="save-task-btn">Save Task</button>
+          <button class="btn btn-outline" onclick="closeForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <input type="search" id="search-input" data-testid="search-input" placeholder="Search tasks…" oninput="renderTasks()" />
+        <select id="filter-priority" data-testid="filter-priority" onchange="renderTasks()">
+          <option value="">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="filter-status" data-testid="filter-status" onchange="renderTasks()">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+        </select>
+        <button class="btn btn-outline" onclick="clearFilters()" data-testid="clear-filters-btn" style="padding:9px 14px;font-size:13px">Clear</button>
+      </div>
+
+      <!-- Task list -->
+      <div class="task-list" id="task-list" data-testid="task-list"></div>
+
+    </div><!-- /tab-tasks -->
+
+    <!-- ── PROFILE TAB ── -->
+    <div id="tab-profile" style="display:none">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profile-avatar">U</div>
+        <h2 id="profile-name" style="font-size:20px; font-weight:700; margin-bottom:4px"></h2>
+        <p id="profile-email" style="color:var(--muted); font-size:14px; margin-bottom:24px"></p>
+
+        <form id="profile-form" novalidate>
+          <div class="form-group">
+            <label for="profile-name-input">Display name</label>
+            <input type="text" id="profile-name-input" data-testid="profile-name-input" />
+          </div>
+          <div class="form-group">
+            <label for="profile-email-input">Email</label>
+            <input type="email" id="profile-email-input" data-testid="profile-email-input" readonly style="background:#f8fafc;cursor:not-allowed" />
+          </div>
+          <div class="form-group">
+            <label for="profile-bio-input">Bio</label>
+            <textarea id="profile-bio-input" data-testid="profile-bio-input" rows="3" placeholder="Tell us about yourself…" style="resize:vertical"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" data-testid="save-profile-btn">Save Changes</button>
+        </form>
+
+        <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border)">
+          <h3 style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--danger)">Danger Zone</h3>
+          <button class="btn btn-danger" onclick="deleteAllTasks()" data-testid="delete-all-btn">🗑 Delete All Tasks</button>
+        </div>
+      </div>
+    </div><!-- /tab-profile -->
+
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let currentUser = null
+let tasks = []
+let editingId = null
+
+const DEMO = { email: 'demo@taskflow.app', password: 'demo1234', name: 'Demo User' }
+const SEED_TASKS = [
+  { id: 't1', title: 'Design landing page mockup', desc: 'Create wireframes in Figma', priority: 'high', category: 'work', due: '2026-04-12', done: false },
+  { id: 't2', title: 'Write unit tests for auth module', desc: '', priority: 'high', category: 'work', due: '2026-04-14', done: false },
+  { id: 't3', title: 'Buy groceries', desc: 'Milk, eggs, bread, coffee', priority: 'medium', category: 'personal', due: '2026-04-10', done: false },
+  { id: 't4', title: 'Morning run 5km', desc: 'Park route', priority: 'low', category: 'health', due: '', done: true },
+  { id: 't5', title: 'Read "Clean Code" chapter 4', desc: '', priority: 'medium', category: 'learning', due: '2026-04-18', done: false },
+]
+
+// ══════════════════════════════════════════
+// ROUTING / PAGES
+// ══════════════════════════════════════════
+function showPage(name) {
+  document.getElementById('login-page').style.display    = name === 'login'    ? 'flex' : 'none'
+  document.getElementById('register-page').style.display = name === 'register' ? 'flex' : 'none'
+  document.getElementById('app').style.display           = name === 'app'      ? 'block': 'none'
+}
+
+function showTab(name) {
+  document.getElementById('tab-tasks').style.display   = name === 'tasks'   ? 'block' : 'none'
+  document.getElementById('tab-profile').style.display = name === 'profile' ? 'block' : 'none'
+  document.querySelectorAll('.nav-tab').forEach((t, i) =>
+    t.classList.toggle('active', (i === 0 && name === 'tasks') || (i === 1 && name === 'profile'))
+  )
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function setError(id, msg) {
+  const el = document.getElementById(id)
+  if (el) { el.textContent = msg; el.style.display = 'block' }
+}
+function clearError(id) {
+  const el = document.getElementById(id)
+  if (el) el.style.display = 'none'
+}
+function showAlert(id, msg) {
+  const alert = document.getElementById(id)
+  const msgEl = document.getElementById(id + '-msg')
+  if (alert && msgEl) { msgEl.textContent = msg; alert.classList.add('visible') }
+}
+function hideAlert(id) {
+  const alert = document.getElementById(id)
+  if (alert) alert.classList.remove('visible')
+}
+
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  hideAlert('login-alert')
+  const email    = document.getElementById('login-email').value.trim()
+  const password = document.getElementById('login-password').value
+
+  let valid = true
+  clearError('login-email-error'); clearError('login-password-error')
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError('login-email-error', 'Please enter a valid email'); valid = false
+  }
+  if (password.length < 6) {
+    setError('login-password-error', 'Password must be at least 6 characters'); valid = false
+  }
+  if (!valid) return
+
+  // Check credentials — accept demo account or any registered account in localStorage
+  const stored = JSON.parse(localStorage.getItem('tf_users') || '{}')
+  const isDemo = email === DEMO.email && password === DEMO.password
+  const isStored = stored[email] && stored[email].password === password
+
+  if (!isDemo && !isStored) {
+    showAlert('login-alert', 'Invalid email or password'); return
+  }
+
+  currentUser = {
+    email,
+    name: isDemo ? DEMO.name : (stored[email]?.name || email.split('@')[0]),
+    bio: stored[email]?.bio || '',
+  }
+  initApp()
+})
+
+document.getElementById('register-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  hideAlert('register-alert')
+  const name     = document.getElementById('reg-name').value.trim()
+  const email    = document.getElementById('reg-email').value.trim()
+  const password = document.getElementById('reg-password').value
+  const confirm  = document.getElementById('reg-confirm').value
+
+  let valid = true
+  clearError('reg-name-error'); clearError('reg-email-error')
+  clearError('reg-password-error'); clearError('reg-confirm-error')
+
+  if (!name) { setError('reg-name-error', 'Name is required'); valid = false }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setError('reg-email-error', 'Please enter a valid email'); valid = false
+  }
+  if (password.length < 6) {
+    setError('reg-password-error', 'Password must be at least 6 characters'); valid = false
+  }
+  if (password !== confirm) {
+    setError('reg-confirm-error', 'Passwords do not match'); valid = false
+  }
+  if (!valid) return
+
+  const stored = JSON.parse(localStorage.getItem('tf_users') || '{}')
+  if (stored[email]) { showAlert('register-alert', 'An account with this email already exists'); return }
+
+  stored[email] = { name, password, bio: '' }
+  localStorage.setItem('tf_users', JSON.stringify(stored))
+
+  toast('Account created! Please sign in.', 'success')
+  showPage('login')
+  document.getElementById('login-email').value = email
+})
+
+function logout() {
+  currentUser = null
+  tasks = []
+  showPage('login')
+  toast('Signed out successfully')
+}
+
+// ══════════════════════════════════════════
+// APP INIT
+// ══════════════════════════════════════════
+function initApp() {
+  const stored = localStorage.getItem(`tf_tasks_${currentUser.email}`)
+  tasks = stored ? JSON.parse(stored) : [...SEED_TASKS.map(t => ({...t}))]
+
+  // Header
+  document.getElementById('header-username').textContent = currentUser.name
+  document.getElementById('header-avatar').textContent   = currentUser.name[0].toUpperCase()
+
+  // Profile
+  document.getElementById('profile-avatar').textContent       = currentUser.name[0].toUpperCase()
+  document.getElementById('profile-name').textContent         = currentUser.name
+  document.getElementById('profile-email').textContent        = currentUser.email
+  document.getElementById('profile-name-input').value         = currentUser.name
+  document.getElementById('profile-email-input').value        = currentUser.email
+  document.getElementById('profile-bio-input').value          = currentUser.bio || ''
+
+  showPage('app')
+  showTab('tasks')
+  renderTasks()
+}
+
+// ══════════════════════════════════════════
+// TASKS
+// ══════════════════════════════════════════
+function saveTasks() {
+  localStorage.setItem(`tf_tasks_${currentUser.email}`, JSON.stringify(tasks))
+}
+
+function toggleForm() {
+  const form = document.getElementById('task-form')
+  const open = form.classList.toggle('open')
+  document.getElementById('add-task-toggle').textContent = open ? '✕ Cancel' : '+ Add Task'
+  if (open) { editingId = null; resetForm() }
+}
+
+function closeForm() {
+  document.getElementById('task-form').classList.remove('open')
+  document.getElementById('add-task-toggle').textContent = '+ Add Task'
+  editingId = null
+}
+
+function resetForm() {
+  document.getElementById('form-title').textContent = 'New Task'
+  document.getElementById('edit-id').value = ''
+  document.getElementById('task-title-input').value = ''
+  document.getElementById('task-desc-input').value  = ''
+  document.getElementById('task-priority').value    = 'medium'
+  document.getElementById('task-category').value    = 'work'
+  document.getElementById('task-due').value         = ''
+  document.getElementById('task-title-error').style.display = 'none'
+}
+
+function saveTask() {
+  const title = document.getElementById('task-title-input').value.trim()
+  if (!title) { document.getElementById('task-title-error').style.display = 'block'; return }
+  document.getElementById('task-title-error').style.display = 'none'
+
+  const taskData = {
+    title,
+    desc:     document.getElementById('task-desc-input').value.trim(),
+    priority: document.getElementById('task-priority').value,
+    category: document.getElementById('task-category').value,
+    due:      document.getElementById('task-due').value.trim(),
+  }
+
+  if (editingId) {
+    const idx = tasks.findIndex(t => t.id === editingId)
+    if (idx !== -1) tasks[idx] = { ...tasks[idx], ...taskData }
+    toast('Task updated', 'success')
+  } else {
+    tasks.unshift({ id: 'task_' + Date.now(), ...taskData, done: false })
+    toast('Task added', 'success')
+  }
+
+  saveTasks()
+  closeForm()
+  renderTasks()
+}
+
+function editTask(id) {
+  const task = tasks.find(t => t.id === id)
+  if (!task) return
+
+  document.getElementById('task-form').classList.add('open')
+  document.getElementById('add-task-toggle').textContent = '✕ Cancel'
+  document.getElementById('form-title').textContent      = 'Edit Task'
+  document.getElementById('edit-id').value               = id
+  document.getElementById('task-title-input').value      = task.title
+  document.getElementById('task-desc-input').value       = task.desc || ''
+  document.getElementById('task-priority').value         = task.priority
+  document.getElementById('task-category').value         = task.category
+  document.getElementById('task-due').value              = task.due || ''
+  editingId = id
+
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id)
+  saveTasks()
+  renderTasks()
+  toast('Task deleted')
+}
+
+function toggleDone(id) {
+  const t = tasks.find(t => t.id === id)
+  if (t) { t.done = !t.done; saveTasks(); renderTasks() }
+}
+
+function deleteAllTasks() {
+  if (!confirm('Delete ALL tasks? This cannot be undone.')) return
+  tasks = []
+  saveTasks()
+  renderTasks()
+  toast('All tasks deleted', 'error')
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value    = ''
+  document.getElementById('filter-priority').value = ''
+  document.getElementById('filter-status').value   = ''
+  renderTasks()
+}
+
+function renderTasks() {
+  const query    = document.getElementById('search-input').value.toLowerCase()
+  const priority = document.getElementById('filter-priority').value
+  const status   = document.getElementById('filter-status').value
+
+  let filtered = tasks.filter(t => {
+    const matchSearch   = !query    || t.title.toLowerCase().includes(query) || (t.desc || '').toLowerCase().includes(query)
+    const matchPriority = !priority || t.priority === priority
+    const matchStatus   = !status   || (status === 'done' ? t.done : !t.done)
+    return matchSearch && matchPriority && matchStatus
+  })
+
+  // Stats
+  document.getElementById('stat-total').textContent   = tasks.length
+  document.getElementById('stat-done').textContent    = tasks.filter(t => t.done).length
+  document.getElementById('stat-pending').textContent = tasks.filter(t => !t.done).length
+  document.getElementById('stat-high').textContent    = tasks.filter(t => t.priority === 'high' && !t.done).length
+
+  const list = document.getElementById('task-list')
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>${tasks.length === 0 ? 'No tasks yet. Click "+ Add Task" to get started.' : 'No tasks match your filters.'}</p>
+      </div>`
+    return
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <div class="task-card ${t.done ? 'done' : ''}" data-testid="task-card" data-id="${t.id}">
+      <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone('${t.id}')" data-testid="task-checkbox-${t.id}" />
+      <div class="task-body">
+        <div class="task-title">${escHtml(t.title)}</div>
+        ${t.desc ? `<div class="task-desc">${escHtml(t.desc)}</div>` : ''}
+        <div class="task-meta">
+          <span class="badge badge-${t.priority}">${t.priority}</span>
+          <span class="badge badge-${t.category}">${t.category}</span>
+          ${t.due ? `<span class="badge badge-due">📅 ${t.due}</span>` : ''}
+          ${t.done ? `<span class="badge" style="background:#dcfce7;color:#166534">✓ Done</span>` : ''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="editTask('${t.id}')" title="Edit" data-testid="edit-task-${t.id}">✏️</button>
+        <button class="icon-btn delete" onclick="deleteTask('${t.id}')" title="Delete" data-testid="delete-task-${t.id}">🗑️</button>
+      </div>
+    </div>
+  `).join('')
+}
+
+// ══════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════
+document.getElementById('profile-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const name = document.getElementById('profile-name-input').value.trim()
+  const bio  = document.getElementById('profile-bio-input').value.trim()
+  if (!name) return
+
+  currentUser.name = name
+  currentUser.bio  = bio
+
+  const stored = JSON.parse(localStorage.getItem('tf_users') || '{}')
+  if (stored[currentUser.email]) {
+    stored[currentUser.email].name = name
+    stored[currentUser.email].bio  = bio
+    localStorage.setItem('tf_users', JSON.stringify(stored))
+  }
+
+  document.getElementById('header-username').textContent  = name
+  document.getElementById('header-avatar').textContent    = name[0].toUpperCase()
+  document.getElementById('profile-avatar').textContent   = name[0].toUpperCase()
+  document.getElementById('profile-name').textContent     = name
+
+  toast('Profile saved!', 'success')
+})
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div')
+  el.className = 'toast ' + type
+  el.textContent = msg
+  document.getElementById('toasts').appendChild(el)
+  setTimeout(() => el.remove(), 3000)
+}
+
+// ── Init ──
+showPage('login')
+</script>
+</body>
+</html>
