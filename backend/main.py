@@ -11,14 +11,16 @@ app = FastAPI(
 
 import os
 
-ALLOWED_ORIGINS = os.getenv(
+_raw_origins = os.getenv(
     "ALLOWED_ORIGINS",
     "http://localhost:5173,http://localhost:3000"
-).split(",")
+)
+ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https://.*\.vercel\.app",   # allow ALL vercel preview URLs
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
